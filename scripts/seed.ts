@@ -23,10 +23,10 @@ const weights = [0, 0, 0, 0, 0, 0, 0, 5, 9, 9, 7, 5, 4, 3, 2, 1, 2, 5, 7, 9, 8, 
 const hour = () => { let x = rnd() * weights.reduce((a, b) => a + b); return weights.findIndex((w) => (x -= w) < 0); };
 for (let i = 0; i < 64; i++) {
   const joined = Math.floor(rnd() * 58) + 1;
-  const [c] = await q("insert into cards(merchant_id,token,name,phone,marketing,created_at) values ($1,$2,$3,$4,$5, now()-make_interval(days=>$6)) returning id", [m.id, newToken(), NAMES[i % 20], "96279" + String(1000000 + i * 137), rnd() > 0.35, joined]);
+  const [c] = await q("insert into cards(merchant_id,token,name,phone,marketing,created_at) values ($1,$2,$3,$4,$5, now()-make_interval(days=>$6)) returning id", [m.id, newToken(), NAMES[i % 20], "96279" + String(i * 137).padStart(7, "0"), rnd() > 0.35, joined]);
   const quits = rnd() < 0.3 ? joined * 0.6 : 0;
   let bal = 0;
-  for (let d = joined; d > quits; d -= 1 + rnd() * 9) {
+  for (let d = joined; d > Math.max(quits, 1); d -= 1 + rnd() * 9) {
     const at = `(date_trunc('day', now() at time zone 'Asia/Amman') - make_interval(days=>${Math.floor(d)}) + make_interval(hours=>${hour()}, mins=>${Math.floor(rnd() * 60)})) at time zone 'Asia/Amman'`;
     const add = (kind: string, delta: number, plus = "") => q(`insert into events(merchant_id,card_id,user_id,kind,delta,op_key,created_at) values ($1,$2,$3,$4,$5,$6, ${at} ${plus})`, [m.id, c.id, users[rnd() > 0.3 ? 1 : 0], kind, delta, randomUUID()]);
     await add("earn", 1);

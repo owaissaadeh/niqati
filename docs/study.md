@@ -51,6 +51,7 @@ Next.js على Vercel، وSupabase (PostgreSQL) بفرانكفورت، وResend 
 - [Niqati نقاطي](https://niqati.com/): منصة سعودية **بنفس اسم هالمشروع** وبنفس الفكرة. مجاني لغاية 50 زبون، و49.99 ريال للباقة الأعلى.
 - [نقاط+](https://nqatplus.com/ar): بيشتغلوا بالسعودية والأردن حسب نتائج البحث.
 - [LoyaltyPass](https://www.loyaltypass.co/blog/guide/loyalty-program-jordan-small-business): عندهم صفحة موجهة للمحلات الصغيرة بالأردن.
+- [Ghalye](https://www.ghalye.app/): بطاقات ولاء بدون تطبيق لفلسطين والأردن وبريطانيا حسب نتائج البحث. ما فتحنا موقعهم.
 - [Finjan](https://apps.apple.com/app/id6746274644): تطبيق طلب مسبق ونقاط لكافيهات أردنية.
 
 ما قدرنا نفتح مواقع أول ثلاثة من بيئة العمل، والمعلومات عنهم من نتائج البحث.
