@@ -59,7 +59,7 @@ export async function signup(_: FormState, fd: FormData): Promise<FormState> {
       );
       await t(
         `insert into programs(merchant_id, kind, goal, reward, icon, theme, winback_msg, birthday_msg) values ($1,$2,$3,$4,$5,$6,$7,$8)`,
-        [m.id, kind, goal, s.reward, d.icon ?? s.icon, d.theme ?? "sumac", "{الاسم}، اشتقنالك! مُرّ علينا هالأسبوع.", "كل عام وانت بخير يا {الاسم}! إلك هدية عنا اليوم."],
+        [m.id, kind, goal, s.reward, d.icon ?? s.icon, d.theme ?? "shemagh", "{الاسم}، اشتقنالك! مُرّ علينا هالأسبوع.", "كل عام وانت بخير يا {الاسم}! إلك هدية عنا اليوم."],
       );
       const [u] = await t("insert into users(merchant_id, email, pass_hash, name, role) values ($1,$2,$3,$4,'owner') returning id", [m.id, d.email, hash, d.name]);
       return u.id;

@@ -68,12 +68,20 @@ def tube(pts, r, m, cyclic=False):
     for b, p in zip(s.bezier_points, pts): b.co = p; b.handle_left_type = b.handle_right_type = "AUTO"
     o = bpy.data.objects.new("t", c); bpy.context.collection.objects.link(o); c.materials.append(m); return o
 
-TEAL, CORAL, LEMON, CREAM, WHITE, SKY, BROWN = "#0b8f7c", "#ff6f4d", "#ffc53d", "#fff1df", "#fbfaf7", "#4db5ff", "#4a2a1c"
+TEAL, CORAL, LEMON, CREAM, WHITE, SKY, BROWN = "#35553a", "#c8282a", "#e2ab63", "#f7ecd9", "#fbfaf7", "#4db5ff", "#4a2a1c"
+def badge(rad, m, loc, d=.05):
+    """نجمة خماسية بوجه الكاميرا، نفس نجمة أزرار الهوية."""
+    v = []
+    for y in (-d, d):
+        for i in range(10):
+            a = math.pi/2+i*math.pi/5; r = rad if i % 2 == 0 else rad*.45; v.append((loc[0]+r*math.cos(a), loc[1]+y, loc[2]+r*math.sin(a)))
+    f = [tuple(range(10)), tuple(range(19, 9, -1))]+[(i, 10+i, 10+(i+1) % 10, (i+1) % 10) for i in range(10)]
+    o = mesh("b", v, f, m, False); mod(o, "BEVEL", width=rad*.06, segments=3, limit_method="NONE"); return o
 def cup():
     lathe([(0, -1), (.56, -1), (.6, -.96), (.8, .72), (.8, .74)], mat(CREAM, .5, sss=.05), bevel=.03)
     lathe([(.662, -.52), (.69, -.52), (.8, .28), (.772, .28)], mat(CORAL, .55), bevel=.015)
     lathe([(0, .98), (.6, .98), (.68, .94), (.72, .8), (.86, .78), (.87, .7), (.8, .68)], mat(BROWN, .3), bevel=.02)
-    ring(.2, .055, mat(WHITE), (0, -.75, -.1), (math.radians(84), 0, 0))
+    badge(.27, mat(WHITE), (0, -.75, -.1), .06)
 def burger():
     bun = mat("#e8973a", .35, coat=.5)
     lathe(smoothpts([(0, .95), (.45, .88), (.85, .6), (.97, .25), (.85, .16), (0, .16)]), bun, bevel=0)
@@ -122,9 +130,9 @@ def drop():
     for x, y, z, r in ((.78, -.2, .55, .2), (.98, -.1, .15, .11), (-.8, -.2, -.72, .16)): ball(r, mat("#c9ecff", .06, coat=1), (x, y, z))
 def bag():
     box(1.35, .7, 1.4, mat(TEAL, .5), (0, 0, -.25), w=.05)
-    box(1.36, .71, .16, mat("#0a7a6a", .5), (0, 0, .38), w=.04)
+    box(1.36, .71, .16, mat("#2b4228", .5), (0, 0, .38), w=.04)
     for y in (-.3, .3): tube([(-.32, y, .4), (-.3, y, .8), (0, y, 1.02), (.3, y, .8), (.32, y, .4)], .045, mat(LEMON))
-    ring(.24, .075, mat(CREAM), (0, -.37, -.3), (math.pi/2, 0, 0))
+    badge(.36, mat(CREAM), (0, -.36, -.3))
 def star():
     v = []; n = 5
     for y in (-.2, .2):
@@ -134,7 +142,7 @@ def star():
     o = mesh("s", v, f, mat(LEMON, .25, coat=.7)); bpy.context.view_layer.objects.active = o
     mod(o, "BEVEL", width=.17, segments=8, limit_method="NONE"); mod(o, "SUBSURF", levels=1, render_levels=2)
 def gift():
-    box(1.4, 1.4, 1.05, mat(CORAL), (0, 0, -.4), w=.07); box(1.56, 1.56, .32, mat("#ff815f"), (0, 0, .24), w=.07)
+    box(1.4, 1.4, 1.05, mat(CORAL), (0, 0, -.4), w=.07); box(1.56, 1.56, .32, mat("#d8423d"), (0, 0, .24), w=.07)
     y = mat(LEMON, .3)
     box(.3, 1.43, 1.06, y, (0, 0, -.4), w=.03); box(1.43, .3, 1.06, y, (0, 0, -.4), w=.03)
     box(.32, 1.59, .34, y, (0, 0, .24), w=.03); box(1.59, .32, .34, y, (0, 0, .24), w=.03)
@@ -145,21 +153,21 @@ def bell():
     ring(.16, .06, mat(LEMON, .22), (0, 0, .95), (math.pi/2, 0, 0)); ball(.22, mat(CORAL), (0, 0, -.82))
 def stamp():
     lathe(smoothpts([(0, 1.1), (.3, 1.03), (.42, .76), (.32, .45), (.18, .15), (.22, -.15), (.5, -.32), (0, -.32)]), mat(CORAL, .25, coat=.7), bevel=0)
-    cyl(.8, .3, mat("#ff815f", .3), (0, 0, -.44), w=.08); cyl(.76, .18, mat("#213a3a", .7), (0, 0, -.68), w=.03)
+    cyl(.8, .3, mat("#d8423d", .3), (0, 0, -.44), w=.08); cyl(.76, .18, mat("#2b2320", .7), (0, 0, -.68), w=.03)
 def coin():
-    g = mat(LEMON, .24, .15, .8); r = (math.pi/2, 0, 0)
-    cyl(1, .26, g, rot=r, w=.08); ring(.84, .05, mat("#ffb01f", .24, .15, .8), (0, -.13, 0), r); ring(.38, .13, mat(TEAL, .3), (0, -.14, 0), r)
+    g = mat("#2f4f34", .32, 0, .7); r = (math.pi/2, 0, 0)
+    cyl(1, .3, g, rot=r, w=.09); ring(.8, .045, mat(CREAM, .4), (0, -.14, 0), r); badge(.52, mat(CREAM, .4), (0, -.15, 0), .05)
 def shop():
-    box(2.1, 1.5, 1.5, mat(CREAM, .5), (0, .1, -.35), w=.06); box(2.4, 1.9, .16, mat("#bfe6da", .6), (0, 0, -1.14), w=.07)
-    box(.62, .08, 1.02, mat(TEAL), (.6, -.66, -.55), w=.04); box(.42, .05, .55, mat("#d5f3ff", .1), (.6, -.71, -.4), w=.03); ball(.05, mat(LEMON), (.4, -.73, -.68))
-    box(.95, .08, .62, mat(WHITE), (-.42, -.66, -.38), w=.04); box(.82, .06, .5, mat("#9fdcff", .1), (-.42, -.69, -.38), w=.03); box(1.1, .3, .1, mat(TEAL), (-.42, -.78, -.75), w=.04)
+    box(2.1, 1.5, 1.5, mat(CREAM, .5), (0, .1, -.35), w=.06); box(2.4, 1.9, .16, mat("#e6d3b1", .6), (0, 0, -1.14), w=.07)
+    box(.62, .08, 1.02, mat(TEAL), (.6, -.66, -.55), w=.04); box(.42, .05, .55, mat("#f3ead8", .1), (.6, -.71, -.4), w=.03); ball(.05, mat(LEMON), (.4, -.73, -.68))
+    box(.95, .08, .62, mat(WHITE), (-.42, -.66, -.38), w=.04); box(.82, .06, .5, mat("#cfe0d2", .1), (-.42, -.69, -.38), w=.03); box(1.1, .3, .1, mat(TEAL), (-.42, -.78, -.75), w=.04)
     n = 7; w = 2.3/n
     for i in range(n):
         c = mat(CORAL if i % 2 == 0 else WHITE, .45); x = -1.15+w*(i+.5)
         box(w*.995, .95, .1, c, (x, -.88, .36), (math.radians(28), 0, 0), .03)
         cyl(w/2, .1, c, (x, -1.3, .13), (math.pi/2, 0, 0), .03)
-    box(2.16, 1.56, .2, mat("#ffe3bf", .5), (0, .1, .48), w=.06)
-    ring(.3, .1, mat(TEAL, .3), (0, -.5, .98), (math.pi/2, 0, 0)); box(.12, .12, .2, mat(TEAL), (0, -.5, .6), w=.02)
+    box(2.16, 1.56, .2, mat("#e9cfa2", .5), (0, .1, .48), w=.06)
+    cyl(.42, .16, mat(TEAL, .3), (0, -.5, .98), (math.pi/2, 0, 0), .04); badge(.28, mat(CREAM), (0, -.59, .98), .04); box(.12, .12, .2, mat(TEAL), (0, -.5, .6), w=.02)
     for x in (-1.0,): cyl(.17, .26, mat(CORAL), (x, -.95, -.95), w=.03); ball(.26, mat("#4fae62", .6), (x, -.95, -.68)); ball(.17, mat("#5fc474", .6), (x+.13, -1.05, -.56))
 MODELS = {k: globals()[k] for k in "cup burger croissant pole drop bag star gift bell stamp coin shop".split()}
 VIEW = {"cup": (12, 8, 9), "burger": (13, 20, 0), "croissant": (24, 14, -10), "pole": (12, 0, 16), "drop": (8, 0, 8), "bag": (14, 26, 0), "star": (6, -18, 8), "gift": (24, 32, 0), "bell": (6, 0, 14), "stamp": (12, 0, 18), "coin": (6, -28, 8), "shop": (20, 32, 0)}

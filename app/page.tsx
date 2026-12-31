@@ -1,9 +1,11 @@
+import { Brand } from "@/components/brand";
 import QRCode from "qrcode";
 import Link from "next/link";
 import { brand } from "@/lib/brand";
 import { Arrow } from "@/components/icons";
+import { SackDrop } from "@/components/sack";
 import { SiteNav } from "@/components/site/nav";
-import { Hero } from "@/components/site/hero";
+import { Hero, Try } from "@/components/site/hero";
 import { Flow } from "@/components/site/flow";
 import { Guests, Kinds, Price, Quiet, Quiz, Studio } from "@/components/site/play";
 
@@ -20,7 +22,7 @@ function qrSvg(text: string) {
   const { size, data } = QRCode.create(text, { errorCorrectionLevel: "M" }).modules;
   let d = "";
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (data[y * size + x]) d += `M${x} ${y}h1v1h-1z`;
-  return `<svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" aria-hidden="true"><path fill="#0b2027" d="${d}"/></svg>`;
+  return `<svg viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" aria-hidden="true"><path fill="#1a1d1a" d="${d}"/></svg>`;
 }
 const Blob = ({ c, ...s }: { c: string } & React.CSSProperties) => <i style={{ "--a": c, ...s } as React.CSSProperties} />;
 
@@ -29,12 +31,13 @@ export default function Home() {
     <div className="site">
       <a className="skip" href="#main">روح للمحتوى</a>
       <div className="aura" aria-hidden="true">
-        <Blob c="#cfe5ff" top={-420} left={-320} /><Blob c="#c9f3e6" top={-380} right={-300} /><Blob c="#ffe4d6" top={1300} left={-420} /><Blob c="#d5e9ff" top={2500} right={-420} /><Blob c="#d3f5ea" top={3800} left={-400} /><Blob c="#e4dfff" top={5100} right={-400} /><Blob c="#ffeccb" top={6400} left={-420} />
+        <Blob c="#f3dfba" top={-420} left={-320} /><Blob c="#f7d6c8" top={-380} right={-300} /><Blob c="#f1e0c0" top={1300} left={-420} /><Blob c="#f7dacd" top={2500} right={-420} /><Blob c="#e3e8d0" top={3800} left={-400} /><Blob c="#f3e2c2" top={5100} right={-400} /><Blob c="#f7d9cb" top={6400} left={-420} />
       </div>
       <SiteNav />
       <main id="main">
         <Hero />
         <Flow qr={qrSvg(brand.nameEn)} />
+        <Try />
         <Kinds />
         <Guests />
         <Quiet />
@@ -57,12 +60,14 @@ export default function Home() {
         </section>
         <section className="wrap"><div className="cta">
           {([["cup", 9, { insetInlineStart: "7%", top: "12%" }], ["star", 8, { insetInlineEnd: "10%", top: "10%" }], ["gift", 13, { insetInlineEnd: "4%", bottom: "8%" }], ["croissant", 11, { insetInlineStart: "4%", bottom: "10%" }]] as [string, number, React.CSSProperties][]).map(([k, w, pos], i) => <span key={k} className="obj" style={{ "--w": `max(84px, ${w}vw)`, "--t": `${6 + i}s`, ...pos } as React.CSSProperties}><img src={`/3d/${k}.webp`} alt="" loading="lazy" /></span>)}
-          <h2>أول ختم اليوم</h2><p>اسم محلك، لونك، ومكافأتك. وبطلعلك ملصق تحطه على الكاونتر.</p>
+          <div className="bag"><SackDrop loop /></div>
+          <h2>غلّتك بترجعلك</h2><p>اسم محلك، لونك، ومكافأتك. وبطلعلك ملصق تحطه على الكاونتر.</p>
           <Link className="btn white" href="/signup">اعمل بطاقة محلك <Arrow /></Link>
         </div></section>
       </main>
+      <div className="strip" style={{ marginTop: 56 }} aria-hidden="true" />
       <footer className="wrap foot small">
-        <Link href="/" className="brand">{brand.name}</Link>
+        <Link href="/" className="brand"><Brand /></Link>
         <Link href="/login">دخول أصحاب المحلات</Link><Link href="/privacy">الخصوصية</Link><Link href="/terms">الشروط</Link>
         {brand.whatsapp && <a href={`https://wa.me/${brand.whatsapp}`}>واتساب</a>}
       </footer>

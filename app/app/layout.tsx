@@ -1,9 +1,9 @@
+import { Brand } from "@/components/brand";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Nav } from "@/components/nav";
 import { requireUser } from "@/lib/auth";
 import { isActive } from "@/lib/loyalty";
-import { brand } from "@/lib/brand";
 import { logout } from "@/app/actions";
 export const metadata: Metadata = { title: "لوحة المحل", robots: { index: false } };
 export default async function L({ children }: { children: React.ReactNode }) {
@@ -13,7 +13,7 @@ export default async function L({ children }: { children: React.ReactNode }) {
   return (
     <div className="shell">
       <nav className="side" aria-label="لوحة المحل">
-        <Link className="brand" href={me.role === "owner" ? "/app" : "/app/scan"}>{brand.name}</Link>
+        <Link className="brand" href={me.role === "owner" ? "/app" : "/app/scan"}><Brand /></Link>
         <Nav owner={me.role === "owner"} />
         <div className="who"><strong>{me.merchant}</strong><br />{me.name}<form action={logout} style={{ marginTop: 8 }}><button className="btn line sm">خروج</button></form></div>
       </nav>

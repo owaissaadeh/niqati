@@ -1,10 +1,11 @@
+import { Brand } from "@/components/brand";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { brand } from "@/lib/brand";
 export const metadata: Metadata = { title: "الشروط" };
 export default function Page() {
   return (
-    <main className="wrap doc"><Link className="brand" href="/" style={{ marginBottom: 32 }}>{brand.name}</Link>
+    <main className="wrap doc"><Link className="brand" href="/" style={{ marginBottom: 32 }}><Brand /></Link>
       <h1>شروط الاستخدام</h1>
       <h2>الخدمة</h2><p>منصة «{brand.name}» بتعطي المحل أدوات لبطاقات الولاء. المحل هو اللي بيحدد المكافآت وبيلتزم فيها قدام زبونه.</p>
       <h2>الاشتراك</h2><p>أول {brand.trialDays} يوم مجانية. بعدها {brand.priceMonthly} دنانير بالشهر أو {brand.priceYearly} دينار بالسنة. إذا انتهى الاشتراك بتوقف الإضافة، وبضل الزباين يقدروا يستلموا مكافآتهم ويستهلكوا رصيدهم.</p>

@@ -60,8 +60,9 @@ const js = await build({
   } }],
 });
 // الصور بتنرفع ملفات جنب الصفحة، فروابطها لازم تكون نسبية.
-const rel = (x) => x.replace(/(["'(`])\/3d\//g, "$13d/").replace(/\\"\/3d\//g, '\\"3d/');
+const rel = (x) => x.replace(/(\\?["'(`])\/(3d|brand)\//g, "$1$2/");
 const json = (x) => JSON.stringify(x).replace(/</g, "\\u003c");
+cpSync(path.join(repo, "public/brand"), path.join(path.dirname(path.resolve(out)), "brand"), { recursive: true });
 cpSync(path.join(repo, "public/3d"), path.join(path.dirname(path.resolve(out)), "3d"), { recursive: true });
 writeFileSync(out, `<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>غلّتك: نسخة عرض</title>

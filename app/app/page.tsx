@@ -13,7 +13,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
     return (
       <>
         <div className="head"><h1>أهلًا {me.name.split(" ")[0]}</h1></div>
-        <div className="panel empty"><img src="/3d/shop.webp" alt="" /><h2 style={{ margin: 0 }}>لسا ما عندك زباين مسجلين</h2><p className="mute">اطبع ملصق التسجيل وحطه على الكاونتر، وأول زبون بمسحه بطلع هون.</p><div className="row"><Link className="btn" href="/app/poster">افتح الملصق</Link><Link className="btn line" href="/app/card">عدّل البطاقة</Link></div></div>
+        <div className="panel empty"><img src="/brand/sack.webp" alt="" /><h2 style={{ margin: 0 }}>لسا ما عندك زباين مسجلين</h2><p className="mute">اطبع ملصق التسجيل وحطه على الكاونتر، وأول زبون بمسحه بطلع هون.</p><div className="row"><Link className="btn" href="/app/poster">افتح الملصق</Link><Link className="btn line" href="/app/card">عدّل البطاقة</Link></div></div>
       </>
     );
   return (

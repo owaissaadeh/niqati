@@ -2,6 +2,8 @@ export type Kind = "stamps" | "points" | "units";
 
 /** ألوان جاهزة ومتأكدين إن النص عليها مقروء، بدل ما التاجر يختار لون يخرّب بطاقته. */
 export const THEMES = {
+  shemagh: { label: "شماغ", bg: "#B32024", fg: "#FFF6EC", ink: "#FFD9A8" },
+  khaish: { label: "خيش", bg: "#DDB47F", fg: "#2A1A0C", ink: "#7D1517" },
   sumac: { label: "سمّاق", bg: "#8F1D3F", fg: "#FFF4F1", ink: "#FFC9B8" },
   zaatar: { label: "زعتر", bg: "#20472F", fg: "#F3F8EC", ink: "#C8E07A" },
   night: { label: "ليل عمّان", bg: "#1B2447", fg: "#F2F4FF", ink: "#F5C451" },

@@ -1,8 +1,8 @@
 "use client";
+import { Brand } from "@/components/brand";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { brand } from "@/lib/brand";
 
 const LINKS = [["top", "الرئيسية"], ["how", "كيف بشتغل"], ["kinds", "أنواع البطاقات"], ["guests", "زباينك"], ["studio", "صمّم بطاقتك"], ["price", "السعر"]] as const;
 export function SiteNav() {
@@ -15,7 +15,7 @@ export function SiteNav() {
   }, []);
   return (
     <header className="topbar wrap">
-      <Link href="/" className="brand">{brand.name}</Link>
+      <Link href="/" className="brand"><Brand /></Link>
       <nav className="pill" aria-label="أقسام الصفحة">
         {LINKS.map(([id, t]) => (
           <a key={id} href={`#${id}`} aria-current={at === id ? "true" : undefined}>{at === id && <motion.i layoutId="pill" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}{t}</a>

@@ -12,7 +12,7 @@ export function LoyaltyCard({ shop, holder, balance, program: p, children }: { s
   const left = goal - balance;
   const status = p.kind === "units" ? (balance > 0 ? "بتنخصم وحدة كل مرة" : "الرصيد خالص") : ready ? "مكافأتك جاهزة" : p.kind === "stamps" ? (left === 1 ? "باقي ختم واحد" : left === 2 ? "باقي ختمين" : `باقي ${left} ${left <= 10 ? "أختام" : "ختم"}`) : `باقي ${num(left)} نقطة`;
   return (
-    <div className="lcard" data-ready={ready} style={{ "--c-bg": t.bg, "--c-fg": t.fg, "--c-ink": t.ink } as React.CSSProperties}>
+    <div className="lcard" data-theme={p.theme} data-ready={ready} style={{ "--c-bg": t.bg, "--c-fg": t.fg, "--c-ink": t.ink } as React.CSSProperties}>
       <div className="lcard-top">
         {p.logo ? <img src={p.logo} alt="" /> : <span className="lcard-mark"><StampIcon name={p.icon} /></span>}
         <strong>{shop || "اسم محلك"}</strong>

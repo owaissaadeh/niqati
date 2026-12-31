@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ConfirmButton } from "@/components/form";
 import { LoyaltyCard } from "@/components/loyalty-card";
 import { MarketingToggle, PushButton } from "@/components/small";
+import { Brand } from "@/components/brand";
 import { Refresh } from "@/components/refresh";
 import { getMe, origin } from "@/lib/auth";
 import { q } from "@/lib/db";
@@ -46,6 +47,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
       <section className="panel stack"><MarketingToggle token={c.token} on={c.marketing} />
         <ConfirmButton action={deleteMyCard.bind(null, c.token)} text={`تحذف بطاقتك وبياناتك من ${c.shop}؟ رح تخسر رصيدك${c.balance ? ` (${c.balance})` : ""} وما بنقدر نرجعه.`}>احذف بطاقتي وبياناتي</ConfirmButton></section>
       <p className="small mute">بيانات بطاقتك عند {c.shop}. <Link href="/privacy">الخصوصية</Link></p>
+      <Link className="brand" href="/"><Brand /></Link>
     </main>
   );
 }

@@ -7,7 +7,7 @@ export async function GET(_: Request, { params }: { params: Promise<{ token: str
   if (!c) return new Response(null, { status: 404 });
   const t = THEMES[c.theme as Theme];
   return Response.json(
-    { name: c.name, short_name: c.name, id: `/c/${token}`, start_url: `/c/${token}`, scope: "/", display: "standalone", dir: "rtl", lang: "ar", background_color: "#F5F7F3", theme_color: t.bg, icons: [192, 512].map((s) => ({ src: `/icon-${s}.png`, sizes: `${s}x${s}`, type: "image/png" })) },
+    { name: c.name, short_name: c.name, id: `/c/${token}`, start_url: `/c/${token}`, scope: "/", display: "standalone", dir: "rtl", lang: "ar", background_color: "#F7F5EE", theme_color: t.bg, icons: [192, 512].map((s) => ({ src: `/icon-${s}.png`, sizes: `${s}x${s}`, type: "image/png" })) },
     { headers: { "content-type": "application/manifest+json", "cache-control": "private, no-store" } },
   );
 }

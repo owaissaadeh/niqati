@@ -1,7 +1,7 @@
 /** كل ما يخص الاسم والأسعار بمكان واحد. غيّر الاسم من هون وبيتغيّر بكل الموقع. */
 export const brand = {
   name: "غلّتك",
-  nameEn: "GHALLTAK",
+  nameEn: "GHLTAK",
   /** أسعار مقترحة بالدينار، مش نهائية. */
   priceMonthly: 10,
   priceYearly: 100,

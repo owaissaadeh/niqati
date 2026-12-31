@@ -41,7 +41,7 @@ export function Kinds() {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={k} initial={{ opacity: 0, rotateY: 70, scale: 0.9 }} animate={{ opacity: 1, rotateY: 0, scale: 1 }} exit={{ opacity: 0, rotateY: -60, scale: 0.92 }} transition={{ duration: 0.32 }} style={{ display: "grid", transformPerspective: 1000 }}>
             {k === "stamps" && <LoyaltyCard shop="قهوة الدوّار" holder="سارة" balance={on} program={face({ goal, reward: "قهوة على حسابنا" })} />}
-            {k === "points" && <LoyaltyCard shop="مطعم السفرة" holder="خالد" balance={130 + pts} program={face({ kind: "points", goal: 300, reward: "وجبة مجانية", theme: "sumac", icon: "fork" })} />}
+            {k === "points" && <LoyaltyCard shop="مطعم السفرة" holder="خالد" balance={130 + pts} program={face({ kind: "points", goal: 300, reward: "وجبة مجانية", theme: "khaish", icon: "fork" })} />}
             {k === "units" && <LoyaltyCard shop="مغسلة اللمعة" holder="رنا" balance={left} program={face({ kind: "units", goal: 10, reward: "باقة 10 غسلات", theme: "aqaba", icon: "drop", unit_label: "غسلة" })} />}
           </motion.div>
         </AnimatePresence>
@@ -51,10 +51,10 @@ export function Kinds() {
 }
 
 const GUESTS = [
-  { n: "سارة", v: 14, d: 18, c: "#ffd9ca", last: "3 كانون الثاني", now: "21 كانون الثاني", m: "سارة، اشتقنالك! مُرّي علينا هالأسبوع وإلك خصم 20%." },
-  { n: "خالد", v: 9, d: 2, c: "#cfe6ff", last: "19 كانون الثاني", now: "21 كانون الثاني", m: "خالد، باقيلك ختم واحد وقهوتك على حسابنا." },
-  { n: "رنا", v: 6, d: 31, c: "#dcd6ff", last: "21 كانون الأول", now: "21 كانون الثاني", m: "رنا، صارلك شهر غايبة. الحلو علينا هالمرة." },
-  { n: "ليث", v: 11, d: 5, c: "#c9f0e2", last: "16 كانون الثاني", now: "21 كانون الثاني", m: "كل عام وانت بخير يا ليث! إلك هدية عنا اليوم." },
+  { n: "سارة", v: 14, d: 18, c: "#f6cfc0", last: "3 كانون الثاني", now: "21 كانون الثاني", m: "سارة، اشتقنالك! مُرّي علينا هالأسبوع وإلك خصم 20%." },
+  { n: "خالد", v: 9, d: 2, c: "#f1dcb8", last: "19 كانون الثاني", now: "21 كانون الثاني", m: "خالد، باقيلك ختم واحد وقهوتك على حسابنا." },
+  { n: "رنا", v: 6, d: 31, c: "#e4d8bf", last: "21 كانون الأول", now: "21 كانون الثاني", m: "رنا، صارلك شهر غايبة. الحلو علينا هالمرة." },
+  { n: "ليث", v: 11, d: 5, c: "#d8e0c6", last: "16 كانون الثاني", now: "21 كانون الثاني", m: "كل عام وانت بخير يا ليث! إلك هدية عنا اليوم." },
 ];
 const days = (n: number) => (n === 2 ? "يومين" : n <= 10 ? `${n} أيام` : `${n} يوم`);
 export function Guests() {
@@ -80,7 +80,7 @@ export function Guests() {
               <img src="/3d/s/cup.webp" alt="" /><div><b>قهوة الدوّار <small>الآن</small></b>{g.m}</div>
             </motion.div>
           </AnimatePresence>
-          <p style={{ color: "#3b3a66" }}>إنت بتكتب الرسالة، أو بتخليها تنبعث لحالها للي غاب وللي عيد ميلاده اليوم. وبتوصل بس لمين وافق على العروض.</p>
+          <p style={{ color: "#4e4638" }}>إنت بتكتب الرسالة، أو بتخليها تنبعث لحالها للي غاب وللي عيد ميلاده اليوم. وبتوصل بس لمين وافق على العروض.</p>
           <img src="/3d/bell.webp" alt="" style={{ width: 120, justifySelf: "end", marginBottom: -20 }} />
         </div>
       </div>
@@ -121,10 +121,10 @@ export function Quiet() {
   );
 }
 
-const PANEL: Record<Theme, string> = { sumac: "peach", zaatar: "mint", night: "sky", coffee: "sun", petra: "peach", aqaba: "sky", lemon: "sun", ink: "lilac" };
+const PANEL: Record<Theme, string> = { shemagh: "peach", khaish: "sun", sumac: "peach", zaatar: "mint", night: "sky", coffee: "sun", petra: "peach", aqaba: "sky", lemon: "sun", ink: "lilac" };
 export function Studio() {
   const [shop, setShop] = useState("");
-  const [theme, setTheme] = useState<Theme>("aqaba");
+  const [theme, setTheme] = useState<Theme>("shemagh");
   const [icon, setIcon] = useState<Icon>("cup");
   const [tilt, setTilt] = useState([0, 0]);
   const sector = Object.entries(SECTORS).find(([, s]) => s.icon === icon)!;

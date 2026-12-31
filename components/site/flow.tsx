@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView } from "motion/react";
 import { LoyaltyCard } from "../loyalty-card";
 import { Arrow } from "../icons";
-import { face, useStill } from "./hero";
+import { face } from "./hero";
+import { useStill } from "../sack";
 
 const P = face({ reward: "قهوة على حسابنا" });
 const Phone = ({ children, time = "9:41" }: { children: React.ReactNode; time?: string }) => <div className="phone"><div className="scr"><span className="t">{time}</span>{children}</div></div>;

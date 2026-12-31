@@ -14,7 +14,7 @@ const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
 await q("delete from merchants where slug='demo2026'");
 const [m] = await q("insert into merchants(name,slug,sector,city,trial_ends_at,created_at) values ('قهوة الدوّار','demo2026','cafe','عمّان', now()+interval '30 days', now()-interval '60 days') returning id");
-await q("insert into programs(merchant_id,kind,goal,reward,theme,icon,winback_msg,birthday_msg) values ($1,'stamps',8,'قهوة على حسابنا','night','cup','{الاسم}، اشتقنالك! مُرّ علينا هالأسبوع.','كل عام وانت بخير يا {الاسم}!')", [m.id]);
+await q("insert into programs(merchant_id,kind,goal,reward,theme,icon,winback_msg,birthday_msg) values ($1,'stamps',8,'قهوة على حسابنا','shemagh','cup','{الاسم}، اشتقنالك! مُرّ علينا هالأسبوع.','كل عام وانت بخير يا {الاسم}!')", [m.id]);
 const pass = await hashPassword("demo-pass-2026");
 const users: string[] = [];
 for (const [e, n, r] of [["owner@demo.test", "أحمد التجريبي", "owner"], ["staff@demo.test", "موظف الكاشير", "staff"]])

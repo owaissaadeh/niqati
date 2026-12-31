@@ -1,4 +1,5 @@
 "use client";
+import { SackDrop } from "./sack";
 import { useCallback, useEffect, useRef, useState, useTransition } from "react";
 import jsQR from "jsqr";
 import { doOp, lookup, undo, type ScanCard, type ScanResult } from "@/app/actions";
@@ -15,6 +16,7 @@ export function Scanner({ program: p, owner, initial }: { program: P; owner: boo
   const [card, setCard] = useState<ScanCard | null>(null);
   const [err, setErr] = useState<{ code?: string; text: string } | null>(null);
   const [done, setDone] = useState("");
+  const [landed, setLanded] = useState<{ id: string; n: number } | null>(null);
   const [amount, setAmount] = useState("");
   const [units, setUnits] = useState(String(p.goal));
   const [showQr, setShowQr] = useState(false);
@@ -72,7 +74,7 @@ export function Scanner({ program: p, owner, initial }: { program: P; owner: boo
     const sig = `${kind}:${amount}:${units}`;
     if (key.current?.kind !== sig) key.current = { kind: sig, id: crypto.randomUUID() };
     const id = key.current.id;
-    setDone("");
+    setDone(""); setLanded(null);
     start(async () => {
       try {
         const r = await doOp(card!.id, { kind, amount: kind === "earn" && p.kind === "points" ? amount || "0" : undefined, units: kind === "topup" ? Number(units) : undefined, force }, id);
@@ -81,6 +83,7 @@ export function Scanner({ program: p, owner, initial }: { program: P; owner: boo
         setAmount("");
         const d = r.ok ? r.delta ?? 0 : 0;
         setDone(kind === "earn" ? (p.kind === "points" ? `انضاف ${num(d)} نقطة` : "انضاف الختم") : kind === "redeem" ? "انسجّل استلام المكافأة" : kind === "topup" ? `انشحن ${num(d)}` : "انخصمت وحدة");
+        if (kind === "earn" || kind === "topup") setLanded({ id, n: p.kind === "stamps" ? 1 : 4 });
         navigator.vibrate?.(60);
       } catch { setErr({ text: "ما في اتصال. اضغط مرة ثانية، وما رح تنحسب مرتين." }); }
     });
@@ -97,7 +100,7 @@ export function Scanner({ program: p, owner, initial }: { program: P; owner: boo
             <div style={{ textAlign: "end" }}><b style={{ font: "700 34px/1.1 var(--head)" }} className="num" data-testid="balance">{num(card.balance)}</b><br /><span className="small mute">{p.kind === "units" ? `${p.unit_label} متبقية` : `من ${num(p.goal)} ${p.kind === "stamps" ? "أختام" : "نقطة"}`}</span></div>
           </div>
           <div aria-live="polite">
-            {done && <p className="msg ok">{done}</p>}
+            {done && (landed ? <div className="landed" key={landed.id}><SackDrop count={landed.n} /><p className="msg ok">{done}</p></div> : <p className="msg ok">{done}</p>)}
             {err && <p className="msg bad">{err.text}</p>}
           </div>
           {err?.code === "cooldown" && owner && <button className="btn line" disabled={busy} onClick={() => act("earn", true)}>ضيف على أي حال</button>}
@@ -118,7 +121,7 @@ export function Scanner({ program: p, owner, initial }: { program: P; owner: boo
               </form>
             </>
           )}
-          {done && <button className="btn line" disabled={busy} onClick={() => start(async () => { if (take(await undo(card.id))) setDone("رجعنا عن آخر عملية"); })}>تراجع عن آخر عملية</button>}
+          {done && <button className="btn line" disabled={busy} onClick={() => start(async () => { if (take(await undo(card.id))) { setLanded(null); setDone("رجعنا عن آخر عملية"); } })}>تراجع عن آخر عملية</button>}
         </div>
         <button className="btn quiet" onClick={() => { reset(); setCam("on"); }}>امسح الزبون اللي بعده</button>
         <button className="btn line sm" onClick={() => setShowQr(!showQr)}>{showQr ? "أخفي الرمز" : "الزبون غيّر موبايله؟ اعرضله بطاقته"}</button>
