@@ -4,7 +4,7 @@
  *   node scripts/preview/build.mjs http://localhost:3000 seed.json preview.html
  */
 import { createRequire } from "node:module";
-import { readFileSync, writeFileSync } from "node:fs";
+import { cpSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { build } from "esbuild";
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -52,14 +52,17 @@ for (const m of [...new Set(css.match(/url\(http[^)]+\)/g) ?? [])]) {
 }
 const js = await build({
   entryPoints: [path.join(dir, "main.tsx")], bundle: true, write: false, format: "iife", jsx: "automatic", target: "es2022", minifySyntax: true,
-  define: { "process.env.NODE_ENV": '"production"' },
+  define: { "process.env.NODE_ENV": '"production"', "process.env.SUPPORT_WHATSAPP": '""', "process.env.CLIQ_ALIAS": '""' },
   plugins: [{ name: "swap", setup(x) {
     x.onResolve({ filter: /^@\/app\/actions$/ }, () => ({ path: path.join(dir, "actions.ts") }));
     x.onResolve({ filter: /^next\/link$/ }, () => ({ path: "link", namespace: "v" }));
     x.onLoad({ filter: /.*/, namespace: "v" }, () => ({ contents: 'import {jsx} from "react/jsx-runtime"; export default (p)=>jsx("a",p)', resolveDir: repo }));
   } }],
 });
+// الصور بتنرفع ملفات جنب الصفحة، فروابطها لازم تكون نسبية.
+const rel = (x) => x.replace(/(["'(`])\/3d\//g, "$13d/").replace(/\\"\/3d\//g, '\\"3d/');
 const json = (x) => JSON.stringify(x).replace(/</g, "\\u003c");
+cpSync(path.join(repo, "public/3d"), path.join(path.dirname(path.resolve(out)), "3d"), { recursive: true });
 writeFileSync(out, `<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>نقاطي: نسخة عرض</title>
 <meta name="claude:search" content="Clickable Arabic preview of a digital loyalty card product for shops in Jordan: marketing site, a live stamping demo with customer and cashier side by side, customer sign-up, and the merchant dashboard with sample data. Also known as a punch card or stamp card app prototype.">
@@ -67,7 +70,7 @@ writeFileSync(out, `<!DOCTYPE html>
 <style>${css}</style><style>${readFileSync(path.join(dir, "preview.css"), "utf8")}</style></head>
 <body><div id="bar"><b>نسخة عرض <span>ببيانات تجريبية</span></b><nav aria-label="شاشات العرض"></nav></div>
 <div id="root"></div><p id="toast" role="status" hidden></p>
-<script type="application/json" id="pages">${json(pages)}</script>
+<script type="application/json" id="pages">${rel(json(pages))}</script>
 <script type="application/json" id="seed">${json(seed)}</script>
-<script>${js.outputFiles[0].text.replace(/<\/script/g, "<\\/script")}</script></body></html>`);
+<script>${rel(js.outputFiles[0].text).replace(/<\/script/g, "<\\/script")}</script></body></html>`);
 console.log(Object.keys(pages).length, "صفحة", seed.customers.length, "زبون");

@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { createRoot, type Root } from "react-dom/client";
-import { HeroDemo } from "@/components/hero-demo";
+import Home from "@/app/page";
 import { Designer } from "@/components/designer";
 import { LoyaltyCard } from "@/components/loyalty-card";
 import { Scanner } from "@/components/scanner";
@@ -60,9 +60,9 @@ function show(key: string, scan?: string) {
   if (key !== "live" && !pages[key]) return say("هالصفحة مش موجودة بنسخة العرض.");
   at = key;
   mounted.forEach((r) => r.unmount()); mounted = [];
-  root.innerHTML = pages[key] ?? "";
+  root.innerHTML = key === "home" ? "" : (pages[key] ?? "");
   if (key === "live") mount(root.appendChild(document.createElement("div")), <Live />);
-  if (key === "home") mount(root.querySelector(".demo")?.parentElement?.appendChild(document.createElement("div")) ?? null, <HeroDemo />), root.querySelector(".demo")?.remove();
+  if (key === "home") mount(root, <Home />);
   if (key === "join") { const old = root.querySelector(".lcard")!; const box = document.createElement("div"); box.style.cssText = "width:100%;display:grid;justify-items:center"; old.replaceWith(box); mount(box, <LoyaltyCard shop={db.shop} balance={0} program={db.program} />); }
   if (key === "app-scan") { const m = root.querySelector(".main")!; m.innerHTML = ""; mount(m, <Scan id={scan} />); }
   if (key === "app-card") { const m = root.querySelector(".main")!; m.innerHTML = ""; mount(m, <Designer shop={db.shop} program={db.program} locked={false} fresh={false} />); }
@@ -75,6 +75,7 @@ function open(href: string) {
   if (u.pathname.startsWith("/c/")) return show("live");
   if (u.pathname === "/app/scan" && u.searchParams.get("c")) return show("app-scan", db.customers.find((c) => c.token === u.searchParams.get("c"))?.id);
   if (u.pathname.endsWith("/export")) return say("تنزيل ملف الزباين بيشتغل بالتطبيق الحقيقي.");
+  if (u.pathname === "/signup") u.search = "";
   show(keyOf(u.pathname + u.search));
 }
 function keyOf(path: string) {
@@ -93,7 +94,7 @@ document.addEventListener("click", (e) => {
   const a = t.closest("a");
   const h = a?.getAttribute("href");
   if (!h) return;
-  if (h.startsWith("#")) { e.preventDefault(); return document.getElementById(h.slice(1))?.scrollIntoView({ behavior: "smooth" }); }
+  if (h.startsWith("#")) { e.preventDefault(); if (h === "#top") return scrollTo({ top: 0, behavior: "smooth" }); return document.getElementById(h.slice(1))?.scrollIntoView({ behavior: "smooth" }); }
   if (h.startsWith("/")) { e.preventDefault(); open(h); }
 }, true);
 document.addEventListener("submit", (e) => {

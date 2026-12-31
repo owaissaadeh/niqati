@@ -1,12 +1,12 @@
-html { scroll-padding-top: 64px; }
+:root { --top: 52px; }
 body { overflow-x: clip; }
-#bar { position: sticky; top: 0; z-index: 50; height: 52px; display: flex; align-items: center; gap: 18px; padding: 0 16px; background: #17211b; color: #fff; }
+#bar { position: sticky; top: 0; z-index: 50; height: 52px; display: flex; align-items: center; gap: 18px; padding: 0 16px; background: #0b2027; color: #fff; }
 #bar b { white-space: nowrap; font-size: 14px; }
 #bar b span { font-weight: 400; opacity: .75; }
 #bar nav { display: flex; gap: 4px; overflow-x: auto; min-width: 0; }
 #bar button { flex: none; min-height: 44px; padding: 0 14px; border: 0; background: none; color: #fff; cursor: pointer; border-bottom: 3px solid transparent; }
 #bar button[aria-current="true"] { border-color: var(--lemon); font-weight: 600; }
-#toast { position: fixed; inset-inline: 16px; bottom: 84px; z-index: 60; width: fit-content; max-width: min(520px, 100% - 32px); margin-inline: auto; background: #17211b; color: #fff; padding: 12px 18px; border-radius: 12px; }
+#toast { position: fixed; inset-inline: 16px; bottom: 84px; z-index: 60; width: fit-content; max-width: min(520px, 100% - 32px); margin-inline: auto; background: #0b2027; color: #fff; padding: 12px 18px; border-radius: 12px; }
 .live-demo { padding-block: 32px 64px; }
 .live-demo header { max-width: 62ch; margin-bottom: 28px; }
 .live-demo h1 { font-size: 30px; }
@@ -15,4 +15,7 @@ body { overflow-x: clip; }
 .duo .pass { min-height: 0; padding: 0; }
 .duo .scan { margin: 0; }
 @media (max-width: 760px) { #bar b { display: none; } #bar { padding: 0 6px; } .duo { grid-template-columns: minmax(0, 1fr); } .duo > section:last-child { order: -1; } }
-@media (min-width: 901px) { .side { top: 52px; height: calc(100dvh - 52px); } }
+.duo .pass { background: none; }
+.duo > section { padding: 28px; border-radius: 36px; background: linear-gradient(150deg, #e2f1ff, #bcdcff); }
+.duo > section:last-child { background: linear-gradient(150deg, #dcf7ee, #b5eadd); }
+@media (max-width: 760px) { .duo > section { padding: 18px; } }

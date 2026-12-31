@@ -30,6 +30,7 @@ export function LoyaltyCard({ shop, holder, balance, program: p, children }: { s
         <div className="lcard-big">
           <b>{num(balance)}</b>
           <span>{p.kind === "points" ? `من ${num(goal)} نقطة` : `${p.unit_label} متبقية`}</span>
+          <StampIcon name={p.icon} />
           {p.kind === "points" && <i className="meter"><i style={{ width: `${Math.min(100, (balance / goal) * 100)}%` }} /></i>}
         </div>
       )}

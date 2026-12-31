@@ -13,7 +13,7 @@ import { checkPassword, hashPassword } from "@/lib/password";
 import { normalizePhone } from "@/lib/phone";
 import { parseJod } from "@/lib/format";
 import { applyOp, CARD_COLS, createCard, LoyaltyError, undoLast, type Card, type Op } from "@/lib/loyalty";
-import { ICONS, SECTORS, THEMES, type Program, type Sector } from "@/lib/program";
+import { ICONS, SECTORS, THEMES, type Program, type Sector, type Theme } from "@/lib/program";
 import { SEGMENTS, sendCampaign, type Segment } from "@/lib/messages";
 import { pushTo, validEndpoint } from "@/lib/push";
 
@@ -36,12 +36,19 @@ export async function signup(_: FormState, fd: FormData): Promise<FormState> {
       name: text(2, 60, "اكتب اسمك."),
       email,
       password,
+      // اختيارات جاية من الصفحة الرئيسية. أي قيمة غلط بنتجاهلها وبنرجع لاختيار نوع المحل.
+      theme: z.enum(Object.keys(THEMES) as [Theme, ...Theme[]]).optional().catch(undefined),
+      icon: z.enum(ICONS).optional().catch(undefined),
+      kind: z.enum(["stamps", "points", "units"]).optional().catch(undefined),
+      goal: z.coerce.number().int().min(3).max(12).optional().catch(undefined),
     })
     .safeParse(Object.fromEntries(fd));
   if (!p.success) return fail(issue(p.error));
   if (!(await allow(`signup:${await clientIp()}`, 8, 3600))) return fail("محاولات كثيرة. جرّب بعد ساعة.");
   const d = p.data;
   const s = SECTORS[d.sector];
+  const kind = d.kind ?? s.kind;
+  const goal = kind === "stamps" ? d.goal ?? (s.kind === "stamps" ? s.goal : 8) : kind === s.kind ? s.goal : kind === "points" ? 300 : 10;
   const hash = await hashPassword(d.password);
   let userId: string;
   try {
@@ -51,8 +58,8 @@ export async function signup(_: FormState, fd: FormData): Promise<FormState> {
         [d.shop, slug(), d.sector, d.city, brand.trialDays],
       );
       await t(
-        `insert into programs(merchant_id, kind, goal, reward, icon, winback_msg, birthday_msg) values ($1,$2,$3,$4,$5,$6,$7)`,
-        [m.id, s.kind, s.goal, s.reward, s.icon, "{الاسم}، اشتقنالك! مُرّ علينا هالأسبوع.", "كل عام وانت بخير يا {الاسم}! إلك هدية عنا اليوم."],
+        `insert into programs(merchant_id, kind, goal, reward, icon, theme, winback_msg, birthday_msg) values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+        [m.id, kind, goal, s.reward, d.icon ?? s.icon, d.theme ?? "sumac", "{الاسم}، اشتقنالك! مُرّ علينا هالأسبوع.", "كل عام وانت بخير يا {الاسم}! إلك هدية عنا اليوم."],
       );
       const [u] = await t("insert into users(merchant_id, email, pass_hash, name, role) values ($1,$2,$3,$4,'owner') returning id", [m.id, d.email, hash, d.name]);
       return u.id;

@@ -13,7 +13,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
     return (
       <>
         <div className="head"><h1>أهلًا {me.name.split(" ")[0]}</h1></div>
-        <div className="panel empty"><h2 style={{ margin: 0 }}>لسا ما عندك زباين مسجلين</h2><p className="mute">اطبع ملصق التسجيل وحطه على الكاونتر، وأول زبون بمسحه بطلع هون.</p><div className="row"><Link className="btn" href="/app/poster">افتح الملصق</Link><Link className="btn line" href="/app/card">عدّل البطاقة</Link></div></div>
+        <div className="panel empty"><img src="/3d/shop.webp" alt="" /><h2 style={{ margin: 0 }}>لسا ما عندك زباين مسجلين</h2><p className="mute">اطبع ملصق التسجيل وحطه على الكاونتر، وأول زبون بمسحه بطلع هون.</p><div className="row"><Link className="btn" href="/app/poster">افتح الملصق</Link><Link className="btn line" href="/app/card">عدّل البطاقة</Link></div></div>
       </>
     );
   return (
@@ -23,11 +23,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ d
         <div className="seg">{[7, 30, 90].map((d) => <Link key={d} href={`/app?d=${d}`} aria-current={d === days}>آخر {d} {d === 7 ? "أيام" : "يوم"}</Link>)}</div>
       </div>
       <div className="stack">
-        <div className="stats">
-          <div>الزيارات<b>{num(s.visits)}</b></div>
-          <div>زباين زاروك<b>{num(s.active)}</b></div>
-          <div>رجعوا أكثر من مرة<b>{s.active ? Math.round((s.returned / s.active) * 100) : 0}%</b></div>
-          <div>مكافآت انسلمت<b>{num(s.redeemed)}</b></div>
+        <div className="stats tint">
+          <div>الزيارات<b>{num(s.visits)}</b><img src="/3d/s/cup.webp" alt="" /></div>
+          <div>زباين زاروك<b>{num(s.active)}</b><img src="/3d/shop.webp" alt="" /></div>
+          <div>رجعوا أكثر من مرة<b>{s.active ? Math.round((s.returned / s.active) * 100) : 0}%</b><img src="/3d/s/star.webp" alt="" /></div>
+          <div>مكافآت انسلمت<b>{num(s.redeemed)}</b><img src="/3d/gift.webp" alt="" /></div>
         </div>
         <div className="split">
           <section className="panel">

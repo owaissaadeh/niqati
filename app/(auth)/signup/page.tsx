@@ -8,15 +8,17 @@ import { brand } from "@/lib/brand";
 import { signup } from "@/app/actions";
 export const metadata: Metadata = { title: "حساب جديد" };
 const CITIES = ["عمّان", "الزرقاء", "إربد", "العقبة", "السلط", "مادبا", "الكرك", "جرش", "عجلون", "المفرق", "معان", "الطفيلة"];
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const pre = await searchParams;
   if (await getMe()) redirect("/app");
   return (
     <div>
       <h1>اعمل بطاقة محلك</h1>
       <Form action={signup} submit={`ابدأ ${brand.trialDays} يوم مجانًا`}>
-        <label className="field"><span>اسم المحل</span><input name="shop" required maxLength={60} /></label>
+        {["theme", "icon", "kind", "goal"].map((k) => typeof pre[k] === "string" && <input key={k} type="hidden" name={k} value={pre[k]} />)}
+        <label className="field"><span>اسم المحل</span><input name="shop" defaultValue={typeof pre.shop === "string" ? pre.shop : ""} required maxLength={60} /></label>
         <div className="two">
-          <label className="field"><span>نوع المحل</span><select name="sector" defaultValue="cafe">{Object.entries(SECTORS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}</select></label>
+          <label className="field"><span>نوع المحل</span><select name="sector" defaultValue={pre.sector && pre.sector in SECTORS ? pre.sector : "cafe"}>{Object.entries(SECTORS).map(([k, s]) => <option key={k} value={k}>{s.label}</option>)}</select></label>
           <label className="field"><span>المحافظة</span><select name="city">{CITIES.map((c) => <option key={c}>{c}</option>)}</select></label>
         </div>
         <label className="field"><span>اسمك</span><input name="name" required maxLength={60} autoComplete="name" /></label>

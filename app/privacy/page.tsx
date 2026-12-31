@@ -4,7 +4,7 @@ import { brand } from "@/lib/brand";
 export const metadata: Metadata = { title: "الخصوصية" };
 export default function Page() {
   return (
-    <main className="wrap doc"><Link className="brand" href="/" style={{ color: "var(--sumac)", marginBottom: 32 }}>{brand.name}</Link>
+    <main className="wrap doc"><Link className="brand" href="/" style={{ marginBottom: 32 }}>{brand.name}</Link>
       <h1>الخصوصية</h1><p className="mute">كيف بنتعامل مع بيانات أصحاب المحلات وزباينهم.</p>
       <h2>مين مسؤول عن البيانات</h2><p>المحل اللي اسمه على البطاقة هو اللي بيقرر شو يجمع من زباينه وليش. {brand.name} بيشغّل البطاقة نيابة عنه. أما بيانات حساب المحل نفسه فإحنا مسؤولين عنها.</p>
       <h2>شو بنحفظ عن الزبون</h2><p>الاسم ورقم الموبايل، وتاريخ الميلاد إذا كتبه، والأختام أو النقاط والزيارات وقيم الفواتير اللي بدخلها الموظف، واختياره بخصوص العروض، وعنوان الإشعارات إذا فعّلها.</p>
