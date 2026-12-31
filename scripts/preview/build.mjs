@@ -64,7 +64,7 @@ const rel = (x) => x.replace(/(["'(`])\/3d\//g, "$13d/").replace(/\\"\/3d\//g, '
 const json = (x) => JSON.stringify(x).replace(/</g, "\\u003c");
 cpSync(path.join(repo, "public/3d"), path.join(path.dirname(path.resolve(out)), "3d"), { recursive: true });
 writeFileSync(out, `<!DOCTYPE html>
-<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>نقاطي: نسخة عرض</title>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>كالعادة: نسخة عرض</title>
 <meta name="claude:search" content="Clickable Arabic preview of a digital loyalty card product for shops in Jordan: marketing site, a live stamping demo with customer and cashier side by side, customer sign-up, and the merchant dashboard with sample data. Also known as a punch card or stamp card app prototype.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>${css}</style><style>${readFileSync(path.join(dir, "preview.css"), "utf8")}</style></head>
