@@ -63,7 +63,8 @@ const g = globalThis as unknown as { __db?: Promise<Driver> };
 function driver(): Promise<Driver> {
   if (!g.__db) {
     const url = process.env.DATABASE_URL;
-    if (!url && process.env.VERCEL) throw new Error("DATABASE_URL مطلوب في بيئة الإنتاج");
+    // القرص على Railway وVercel مؤقت، فبدون قاعدة خارجية بتضيع بيانات الزباين مع كل نشر.
+    if (!url && (process.env.VERCEL || process.env.RAILWAY_ENVIRONMENT_ID || process.env.RAILWAY_ENVIRONMENT_NAME)) throw new Error("DATABASE_URL مطلوب في بيئة الإنتاج");
     g.__db = (url ? pgDriver(url) : liteDriver()).catch((e) => {
       g.__db = undefined;
       throw e;
