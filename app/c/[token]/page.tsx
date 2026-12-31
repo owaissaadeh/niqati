@@ -7,6 +7,7 @@ import { LoyaltyCard } from "@/components/loyalty-card";
 import { MarketingToggle, PushButton } from "@/components/small";
 import { Brand } from "@/components/brand";
 import { Refresh } from "@/components/refresh";
+import { WalletButtons } from "@/components/wallet";
 import { getMe, origin } from "@/lib/auth";
 import { q } from "@/lib/db";
 import { CARD_COLS, type Card } from "@/lib/loyalty";
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: { params: Promise<{ token: st
   return { title: "بطاقتي", robots: { index: false }, manifest: `/c/${encodeURIComponent((await params).token)}/manifest.webmanifest` };
 }
 const LABEL: Record<string, string> = { redeem: "استلمت مكافأتك", topup: "شحن باقة", use: "استخدمت وحدة" };
-export default async function Page({ params }: { params: Promise<{ token: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ token: string }>; searchParams: Promise<{ wallet?: string }> }) {
   const { token } = await params;
   const [c] = await q<Card & { shop: string }>(`select ${CARD_COLS}, m.name shop from cards c join merchants m on m.id=c.merchant_id where c.token=$1`, [token]);
   if (!c) notFound();
@@ -39,6 +40,7 @@ export default async function Page({ params }: { params: Promise<{ token: string
         <div className="qr" role="img" aria-label="رمز بطاقتك" dangerouslySetInnerHTML={{ __html: svg }} />
       </LoyaltyCard>
       <p className="mute" style={{ textAlign: "center" }}>اعرض الرمز للكاشير، أو أعطيه رقم موبايلك.</p>
+      <WalletButtons token={c.token} failed={(await searchParams).wallet === "fail"} />
       {pushKey && <PushButton token={c.token} vapid={pushKey} />}
       <section className="panel"><h2>زياراتك</h2>
         {ev.length ? <ul className="ledger">{ev.map((e) => <li key={e.id}><span>{e.kind === "earn" ? (p.kind === "stamps" ? "ختم جديد" : "نقاط جديدة") : LABEL[e.kind]}<br /><small className="mute">{dateTime(e.created_at)}</small></span><b className="num ltr">{e.delta > 0 ? "+" : ""}{num(e.delta)}</b></li>)}</ul> : <p className="mute">أول زيارة بتظهر هون.</p>}

@@ -103,6 +103,16 @@ create table if not exists push_subs (
   created_at timestamptz not null default now()
 );
 create index if not exists push_subs_card on push_subs(card_id);
+alter table cards add column if not exists wallet_at timestamptz not null default now();
+alter table cards add column if not exists google_at timestamptz;
+create table if not exists apple_passes (
+  device text not null,
+  card_id uuid not null references cards(id) on delete cascade,
+  push_token text not null,
+  created_at timestamptz not null default now(),
+  primary key (device, card_id)
+);
+create index if not exists apple_passes_card on apple_passes(card_id);
 create table if not exists rate_hits (
   key text not null,
   at timestamptz not null default now()

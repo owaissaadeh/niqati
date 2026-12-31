@@ -37,6 +37,13 @@ npm run activate -- <رمز المحل> <عدد الشهور>
 npm run reset-password -- <الإيميل>
 ```
 
+## المحافظ (اختياري)
+
+الأزرار بتظهر على بطاقة الزبون بس لما تنحط المفاتيح و`APP_URL`. البطاقة بتتحدّث لحالها مع كل ختم، والعروض بتوصل كإشعار.
+
+- **جوجل:** حساب Issuer من Google Pay & Wallet Console، وحساب خدمة مضاف عليه كـ Developer، وGoogle Wallet API مفعّل. القيم: `GOOGLE_WALLET_ISSUER_ID` و`GOOGLE_WALLET_KEY`. الحساب الجديد بيشتغل بالتجربة بس لحسابات الاختبار لحد ما تطلب Publishing access.
+- **أبل:** حساب مطوّر أبل وPass Type ID. شغّل `npm run apple-pass`، ارفع `.apple/request.csr`، ونزّل الشهادة، بعدين `npm run apple-pass <ملف الشهادة>` بيطلّع القيم بملف `.apple/railway.env`. الشهادة لازم تتجدد قبل تاريخ انتهائها.
+
 ## وين كل إشي
 
 | المكان | شو فيه |
@@ -45,6 +52,7 @@ npm run reset-password -- <الإيميل>
 | `lib/loyalty.ts` | الختم والاستلام والشحن والتراجع |
 | `lib/messages.ts` | العروض والرسائل التلقائية |
 | `lib/schema.ts` | جداول قاعدة البيانات |
+| `lib/wallet` | محفظة جوجل ومحفظة أبل |
 | `app/actions.ts` | كل العمليات والتحقق من الصلاحيات |
 | `app/app` | لوحة المحل والماسح |
 | `app/j` و`app/c` | تسجيل الزبون وبطاقته |

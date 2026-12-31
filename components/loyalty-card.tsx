@@ -1,4 +1,4 @@
-import { THEMES, type Program } from "@/lib/program";
+import { statusText, THEMES, type Program } from "@/lib/program";
 import { num } from "@/lib/format";
 import { StampIcon } from "./icons";
 
@@ -9,8 +9,7 @@ export function LoyaltyCard({ shop, holder, balance, program: p, children }: { s
   const t = THEMES[p.theme];
   const goal = Math.max(1, p.goal || 1);
   const ready = p.kind !== "units" && balance >= goal;
-  const left = goal - balance;
-  const status = p.kind === "units" ? (balance > 0 ? "بتنخصم وحدة كل مرة" : "الرصيد خالص") : ready ? "مكافأتك جاهزة" : p.kind === "stamps" ? (left === 1 ? "باقي ختم واحد" : left === 2 ? "باقي ختمين" : `باقي ${left} ${left <= 10 ? "أختام" : "ختم"}`) : `باقي ${num(left)} نقطة`;
+  const status = statusText(p, balance);
   return (
     <div className="lcard" data-theme={p.theme} data-ready={ready} style={{ "--c-bg": t.bg, "--c-fg": t.fg, "--c-ink": t.ink } as React.CSSProperties}>
       <div className="lcard-top">

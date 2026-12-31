@@ -17,9 +17,9 @@ export function validEndpoint(u: string): boolean {
   }
 }
 
-/** بترجع عدد البطاقات اللي وصلها إشعار فعلًا. فشل الإشعار ما بيوقف العملية الأساسية. */
-export async function pushTo(items: { cardId: string; title: string; body: string; url: string }[]): Promise<number> {
-  if (!pushKey || !items.length) return 0;
+/** بترجع البطاقات اللي وصلها إشعار فعلًا. فشل الإشعار ما بيوقف العملية الأساسية. */
+export async function pushTo(items: { cardId: string; title: string; body: string; url: string }[]): Promise<Set<string>> {
+  if (!pushKey || !items.length) return new Set();
   const by = new Map(items.map((i) => [i.cardId, i]));
   const subs = await q("select * from push_subs where card_id = any($1::uuid[])", [[...by.keys()]]);
   const reached = new Set<string>();
@@ -41,5 +41,5 @@ export async function pushTo(items: { cardId: string; title: string; body: strin
       }),
     );
   }
-  return reached.size;
+  return reached;
 }

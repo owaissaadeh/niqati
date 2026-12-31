@@ -1,3 +1,5 @@
+import { num } from "./format";
+
 export type Kind = "stamps" | "points" | "units";
 
 /** ألوان جاهزة ومتأكدين إن النص عليها مقروء، بدل ما التاجر يختار لون يخرّب بطاقته. */
@@ -34,6 +36,17 @@ export const KINDS: Record<Kind, { label: string; hint: string }> = {
   points: { label: "نقاط", hint: "نقاط حسب قيمة الفاتورة. أنسب لما تختلف الفواتير كثير." },
   units: { label: "رصيد مدفوع مسبقًا", hint: "الزبون بيشتري باقة (مثل 10 غسلات) وبتنخصم وحدة كل مرة." },
 };
+
+type Face = Pick<Program, "kind" | "goal" | "unit_label">;
+/** وضع البطاقة بجملة. نفسها بالموقع وبالمحافظ. */
+export function statusText(p: Face, balance: number): string {
+  if (p.kind === "units") return balance > 0 ? "بتنخصم وحدة كل مرة" : "الرصيد خالص";
+  const left = Math.max(1, p.goal || 1) - balance;
+  if (left <= 0) return "مكافأتك جاهزة";
+  if (p.kind === "points") return `باقي ${num(left)} نقطة`;
+  return left === 1 ? "باقي ختم واحد" : left === 2 ? "باقي ختمين" : `باقي ${left} ${left <= 10 ? "أختام" : "ختم"}`;
+}
+export const balanceLabel = (p: Face) => (p.kind === "stamps" ? "الأختام" : p.kind === "points" ? "النقاط" : p.unit_label);
 
 export interface Program {
   merchant_id: string;

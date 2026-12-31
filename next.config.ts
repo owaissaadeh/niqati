@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  serverExternalPackages: ["@electric-sql/pglite", "pg", "web-push"],
+  serverExternalPackages: ["@electric-sql/pglite", "pg", "web-push", "sharp", "node-forge"],
   poweredByHeader: false,
   async headers() {
     return [

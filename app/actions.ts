@@ -16,6 +16,7 @@ import { applyOp, CARD_COLS, createCard, LoyaltyError, undoLast, type Card, type
 import { ICONS, SECTORS, THEMES, type Program, type Sector, type Theme } from "@/lib/program";
 import { SEGMENTS, sendCampaign, type Segment } from "@/lib/messages";
 import { pushTo, validEndpoint } from "@/lib/push";
+import { walletErase, walletProgram, walletSync } from "@/lib/wallet";
 
 export type FormState = { error?: string; ok?: string } | null;
 const fail = (error: string): FormState => ({ error });
@@ -132,7 +133,8 @@ export async function savePush(token: string, sub: unknown): Promise<boolean> {
   return r.length === 1;
 }
 export async function deleteMyCard(token: string) {
-  const [c] = await q("delete from cards c using merchants m where c.token=$1 and m.id=c.merchant_id returning m.slug", [String(token)]);
+  const [c] = await q("delete from cards c using merchants m where c.token=$1 and m.id=c.merchant_id returning m.slug, c.id, c.google_at", [String(token)]);
+  if (c) after(() => walletErase(c as any));
   if (c) (await cookies()).set(`card_${c.slug}`, "", { path: "/j", maxAge: 0 });
   redirect(c ? `/j/${c.slug}?deleted=1` : "/");
 }
@@ -171,7 +173,7 @@ export async function doOp(cardId: string, raw: { kind: Op["kind"]; amount?: str
     const r = await applyOp({ merchantId: me.merchant_id, userId: me.id, cardId, op, opKey });
     if (!r.repeated) {
       const body = { earn: `انضافلك ${r.delta === 1 ? "واحد" : r.delta}. رصيدك صار ${r.card.balance}.`, redeem: "استلمت مكافأتك. صحتين!", topup: `انشحن رصيدك. صار ${r.card.balance}.`, use: `انخصمت وحدة. باقيلك ${r.card.balance}.` }[op.kind];
-      after(() => pushTo([{ cardId: r.card.id, title: me.merchant, body, url: `/c/${r.card.token}` }]));
+      after(() => Promise.all([pushTo([{ cardId: r.card.id, title: me.merchant, body, url: `/c/${r.card.token}` }]), walletSync([r.card.id])]));
     }
     return { ok: true, card: await present(r.card), delta: r.delta };
   });
@@ -179,7 +181,11 @@ export async function doOp(cardId: string, raw: { kind: Op["kind"]; amount?: str
 export async function undo(cardId: string): Promise<ScanResult> {
   const me = await requireUser();
   if (!z.uuid().safeParse(cardId).success) return { ok: false, error: "صار خطأ." };
-  return guard(async () => ({ ok: true, card: await present(await undoLast({ merchantId: me.merchant_id, userId: me.id, owner: me.role === "owner", cardId })) }));
+  return guard(async () => {
+    const card = await undoLast({ merchantId: me.merchant_id, userId: me.id, owner: me.role === "owner", cardId });
+    after(() => walletSync([card.id]));
+    return { ok: true, card: await present(card) };
+  });
 }
 async function guard(fn: () => Promise<ScanResult>): Promise<ScanResult> {
   try {
@@ -228,6 +234,7 @@ export async function saveProgram(_: FormState, fd: FormData): Promise<FormState
     return null;
   });
   if (err) return fail(err);
+  after(() => walletProgram(me.merchant_id));
   revalidatePath("/app", "layout");
   return { ok: "انحفظت البطاقة." };
 }
@@ -290,6 +297,9 @@ export async function setStaffPassword(id: string, _: FormState, fd: FormData): 
 }
 export async function deleteCustomer(id: string) {
   const me = await requireOwner();
-  if (z.uuid().safeParse(id).success) await q("delete from cards where id=$1 and merchant_id=$2", [id, me.merchant_id]);
+  if (z.uuid().safeParse(id).success) {
+    const [c] = await q("delete from cards where id=$1 and merchant_id=$2 returning id, google_at", [id, me.merchant_id]);
+    if (c) after(() => walletErase(c as any));
+  }
   redirect("/app/customers");
 }

@@ -1,5 +1,6 @@
 import { q } from "./db";
 import { pushTo } from "./push";
+import { walletSync } from "./wallet";
 
 export const SEGMENTS = {
   all: "كل الزباين",
@@ -29,7 +30,11 @@ async function deliver(m: { id: string; name: string }, targets: Target[], body:
      from unnest($4::uuid[], $5::text[]) x(card, body)`,
     [m.id, campaignId, source, targets.map((t) => t.id), bodies],
   );
-  return pushTo(targets.map((t, i) => ({ cardId: t.id, title: m.name, body: bodies[i], url: `/c/${t.token}` })));
+  const [web, wallet] = await Promise.all([
+    pushTo(targets.map((t, i) => ({ cardId: t.id, title: m.name, body: bodies[i], url: `/c/${t.token}` }))),
+    walletSync(targets.map((t) => t.id), new Map(targets.map((t, i) => [t.id, bodies[i]]))),
+  ]);
+  return new Set([...web, ...wallet]).size;
 }
 
 /** الحملات بتروح بس للي وافقوا على العروض. */

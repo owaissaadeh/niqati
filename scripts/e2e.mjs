@@ -2,21 +2,24 @@
  * اختبار كامل للرحلة على نسخة البناء وبقاعدة مؤقتة: npm run build && npm run e2e
  * بده Playwright متوفر على الجهاز. SHOTS=مجلد لحفظ الصور.
  */
-import { spawn } from "node:child_process";
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
+import { execFileSync, spawn } from "node:child_process";
+import { mkdtempSync, readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import QRCode from "qrcode";
 const require = createRequire(import.meta.url);
-const { chromium } = require("playwright");
+const { chromium, devices } = require("playwright");
 
 const PORT = 3911;
 const B = `http://localhost:${PORT}`;
 const tmp = mkdtempSync(path.join(tmpdir(), "e2e-"));
 const shots = process.env.SHOTS;
 if (shots) mkdirSync(shots, { recursive: true });
-const srv = spawn("node", ["node_modules/next/dist/bin/next", "start", "-p", PORT], { env: { ...process.env, PGLITE_DIR: path.join(tmp, "pg"), DATABASE_URL: process.env.E2E_DATABASE_URL ?? "", CRON_SECRET: "s3cret", APP_URL: "" }, stdio: ["ignore", "pipe", "pipe"] });
+// شهادة وهمية لمحفظة أبل، وجوجل بمفتاح وهمي لأنه ما بنتصل فيها هون.
+execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", path.join(tmp, "k"), "-out", path.join(tmp, "c"), "-days", "2", "-subj", "/CN=e2e"], { stdio: "ignore" });
+const wallet = { APPLE_PASS_TYPE_ID: "pass.e2e", APPLE_TEAM_ID: "E2E", APPLE_PASS_CERT: readFileSync(path.join(tmp, "c"), "base64"), APPLE_PASS_KEY: readFileSync(path.join(tmp, "k"), "base64"), GOOGLE_WALLET_ISSUER_ID: "1", GOOGLE_WALLET_KEY: JSON.stringify({ client_email: "e2e", private_key: "x" }) };
+const srv = spawn("node", ["node_modules/next/dist/bin/next", "start", "-p", PORT], { env: { ...process.env, PGLITE_DIR: path.join(tmp, "pg"), DATABASE_URL: process.env.E2E_DATABASE_URL ?? "", CRON_SECRET: "s3cret", APP_URL: B, ...wallet }, stdio: ["ignore", "pipe", "pipe"] });
 let log = "";
 srv.stdout.on("data", (d) => (log += d));
 srv.stderr.on("data", (d) => (log += d));
@@ -101,6 +104,18 @@ try {
   ok(/\/c\/[\w-]{24}$/.test(cardUrl), "الزبون أخذ بطاقته بأرقام عربية");
   await cust.goto(joinUrl);
   ok(cust.url() === cardUrl, "مسح رمز المحل مرة ثانية بيرجعه لبطاقته");
+
+  for (const [device, mine, other] of [["iPhone 15", "apple", "google"], ["Pixel 7", "google", "apple"]]) {
+    const w = await open(devices[device]);
+    await w.goto(cardUrl);
+    ok((await w.locator(`a[href$="/${mine}"]`).count()) === 1 && (await w.locator(`a[href$="/${other}"]`).count()) === 0, `${device} بيشوف محفظته بس`);
+    await w.locator(".wallets").scrollIntoViewIfNeeded();
+    await shot(w, "wallet-" + mine);
+  }
+  const pk = await fetch(cardUrl + "/apple");
+  ok(pk.headers.get("content-type") === "application/vnd.apple.pkpass" && (await pk.arrayBuffer()).byteLength > 20000, "ملف محفظة أبل بينزل");
+  const logo = await fetch(`${B}/api/wallet/logo/${joinUrl.split("/j/")[1]}`);
+  ok(logo.headers.get("content-type") === "image/png", "صورة المحل لمحفظة جوجل");
 
   const thief = await open(phone);
   await thief.goto(joinUrl);
